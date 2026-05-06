@@ -9,7 +9,6 @@
     />
     <meta name="theme-color" content="#0f172a" />
     <title>Celso Arcel Baticados III | Professional Web Portfolio</title>
-    <link rel="preload" href="styles.css" as="style" />
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
   </head>
@@ -258,7 +257,7 @@
                 <li>
                   <div>
                     <span class="timeline-date">2024</span>
-                    <h4>Computer Science Student</h4>
+                    <h4>IT Student in Central Philippine University</h4>
                     <p>
                       Practiced core programming concepts, database basics, debugging, testing, and
                       version control through coursework and independent projects.
@@ -276,12 +275,18 @@
           <div class="section-heading">
             <h2 id="contact-title">Let's Build Something Useful</h2>
             <p>
-              Send a short project or hiring note through a server-side Cloudflare endpoint. Your
-              message is handled without exposing a personal email address on the page.
+              Send a short project or hiring note and I will get back to you with a clear next step.
             </p>
           </div>
 
-          <form class="contact-form" action="/api/contact" method="post" data-contact-form novalidate>
+          <form
+            class="contact-form"
+            action="/contact"
+            method="post"
+            data-contact-form
+            data-contact-email="zelbaticados@gmail.com"
+            novalidate
+          >
             <div class="form-grid">
               <label>
                 <span>Name</span>
