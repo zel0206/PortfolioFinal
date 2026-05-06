@@ -101,8 +101,7 @@ button {
   inset-block-start: 0;
   z-index: 20;
   border-block-end: 1px solid rgba(216, 224, 234, 0.8);
-  background: rgba(248, 250, 252, 0.86);
-  backdrop-filter: blur(16px);
+  background: rgba(248, 250, 252, 0.97);
 }
 
 .nav {
@@ -320,6 +319,13 @@ h4 {
 
 .proof-section {
   background: var(--surface);
+}
+
+.proof-section,
+.resume-section,
+.contact-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .section-heading {
@@ -703,10 +709,6 @@ textarea {
 
   .hero-grid {
     grid-template-columns: 1fr;
-  }
-
-  .hero-photo {
-    order: -1;
   }
 
   .hero-photo::before {
