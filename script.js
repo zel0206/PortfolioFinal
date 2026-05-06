@@ -47,6 +47,7 @@ contactForm?.addEventListener("submit", async (event) => {
 
   const submitButton = contactForm.querySelector("button[type='submit']");
   const originalLabel = submitButton?.textContent ?? "Send message";
+  const formData = new FormData(contactForm);
 
   setStatus("Sending your message...", "pending");
 
@@ -61,18 +62,30 @@ contactForm?.addEventListener("submit", async (event) => {
       headers: {
         Accept: "application/json",
       },
-      body: new FormData(contactForm),
+      body: formData,
     });
 
-    const result = await response.json().catch(() => ({}));
+    const isJson = response.headers.get("content-type")?.includes("application/json");
+    const result = isJson ? await response.json().catch(() => ({})) : {};
 
     if (!response.ok) {
-      throw new Error(result.message || "Your message could not be sent right now.");
+      if ([400, 422].includes(response.status) && result.message) {
+        setStatus(result.message, "error");
+        return;
+      }
+
+      throw new Error(result.message || "Contact endpoint is unavailable.");
     }
 
     contactForm.reset();
     setStatus(result.message || "Thanks. Your message was received.", "success");
   } catch (error) {
+    if (openEmailFallback(formData)) {
+      setStatus("Your email app is opening with the message ready to send.", "success");
+      contactForm.reset();
+      return;
+    }
+
     setStatus(error.message || "Something went wrong. Please try again.", "error");
   } finally {
     if (submitButton instanceof HTMLButtonElement) {
@@ -86,4 +99,33 @@ function setStatus(message, state) {
   if (!formStatus) return;
   formStatus.textContent = message;
   formStatus.dataset.state = state;
+}
+
+function openEmailFallback(formData) {
+  if (!(contactForm instanceof HTMLFormElement)) return false;
+
+  const recipient = contactForm.dataset.contactEmail;
+  if (!recipient) return false;
+
+  const name = getFormValue(formData, "name");
+  const email = getFormValue(formData, "email");
+  const projectType = getFormValue(formData, "projectType");
+  const message = getFormValue(formData, "message");
+  const subject = `Portfolio contact: ${projectType || "New message"}`;
+  const body = [
+    `Name: ${name}`,
+    `Email: ${email}`,
+    `Project type: ${projectType}`,
+    "",
+    message,
+  ].join("\n");
+
+  window.location.href =
+    `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return true;
+}
+
+function getFormValue(formData, name) {
+  const value = formData.get(name);
+  return typeof value === "string" ? value.trim() : "";
 }
